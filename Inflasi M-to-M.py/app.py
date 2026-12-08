@@ -1,5 +1,3 @@
-
-
 import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -14,7 +12,43 @@ st.set_page_config(
     page_icon="📊",
     layout="wide"
 )
+# Kode warna
+st.markdown("""
+<style>
+/* Membuat header paling atas transparan agar gradasi penuh sampai atas */
+header[data-testid="stHeader"] { background: transparent !important; }
 
+/* Latar belakang utama: Gradasi Stitch's Sky */
+.stApp { background: linear-gradient(135deg, #B2DDF7 0%, #3ABEFF 50%, #26547C 100%) !important; }
+.stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp span, .stApp label, .stApp div { color: #FFFFFF !important; }
+
+/* Sidebar: Gradasi Pastel Biru Muda & Pink */
+section[data-testid="stSidebar"] { background: linear-gradient(180deg, #D6EEFF 0%, #FCE1F2 100%) !important; }
+section[data-testid="stSidebar"] * { color: #13294B !important; }
+
+/* Kotak Metrik: Kuning Menyala & Teks Coklat Tua */
+[data-testid="stMetric"] { background-color: #FFD600 !important; border-radius: 10px; padding: 10px; }
+[data-testid="stMetric"] p, [data-testid="stMetric"] span, [data-testid="stMetric"] div, [data-testid="stMetric"] label {
+    color: #4A2C2A !important;
+}
+
+/* Kotak Notifikasi: Gradasi Pastel Biru Muda - Pink */
+[data-testid="stAlert"] > div {
+    background: linear-gradient(90deg, #D6EEFF 0%, #FCE1F2 100%) !important;
+    border-radius: 10px !important;
+}
+[data-testid="stAlert"] p, [data-testid="stAlert"] span, [data-testid="stAlert"] div {
+    color: #13294B !important;
+    font-weight: 600 !important;
+}
+
+/* Ikon Fullscreen, Search, & tombol toolbar jadi Biru Tua */
+[data-testid="stElementToolbar"] svg, [data-testid="StyledFullScreenButton"] svg, button svg {
+    fill: #13294B !important;
+    color: #13294B !important;
+}
+</style>
+""", unsafe_allow_html=True)
 # ==========================================
 # 2. JUDUL DASHBOARD
 # ==========================================
