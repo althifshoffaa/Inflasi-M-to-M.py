@@ -261,6 +261,46 @@ try:
         hide_index=True
     )
 
+    # Rata-rata inflasi Nataru
+    st.subheader("Inflasi Periode Nataru per Tahun")
+
+    data_nataru = data_tahun[
+        data_tahun["Nomor Bulan"].isin([11, 12])
+    ]
+
+    tabel_nataru = (
+        data_nataru.pivot(
+            index="Tahun",
+            columns="Bulan",
+            values="Inflasi"
+        )
+        .reindex(columns=["November", "Desember"])
+    )
+
+    tabel_nataru["Rata-rata (%)"] = tabel_nataru.mean(axis=1)
+
+    tabel_nataru = tabel_nataru.rename(columns={
+        "November": "November (%)",
+        "Desember": "Desember (%)"
+    }).reset_index()
+
+    tabel_nataru["Tahun"] = tabel_nataru["Tahun"].astype(str)
+    tabel_nataru["November (%)"] = tabel_nataru["November (%)"].map(
+        lambda x: f"{x:.2f}" if pd.notna(x) else "-"
+    )
+    tabel_nataru["Desember (%)"] = tabel_nataru["Desember (%)"].map(
+        lambda x: f"{x:.2f}" if pd.notna(x) else "-"
+    )
+    tabel_nataru["Rata-rata (%)"] = tabel_nataru["Rata-rata (%)"].map(
+        lambda x: f"{x:.3f}" if pd.notna(x) else "-"
+    )
+
+    st.dataframe(
+        tabel_nataru,
+        use_container_width=True,
+        hide_index=True
+    )
+
     # ======================================
     # 9. GRAFIK PERKEMBANGAN INFLASI
     # ======================================
@@ -269,7 +309,53 @@ try:
 
     st.header("Grafik Perkembangan Inflasi")
 
-    fig, ax = plt.subplots(figsize=(12, 5))
+    judul_tahun = (
+        f"{rentang_tahun[0]}"
+        if rentang_tahun[0] == rentang_tahun[1]
+        else f"{rentang_tahun[0]}–{rentang_tahun[1]}"
+    )
+
+    # --- Grafik 1: Tren Kontinu (Satu Garis) ---
+    st.subheader(f"1. Tren Inflasi Bulanan Kontinu ({judul_tahun})")
+
+    data_urut = data_tampil.sort_values(
+        ["Tahun", "Nomor Bulan"]
+    ).reset_index(drop=True)
+
+    grup_tahun = data_urut.groupby("Tahun", sort=True).groups
+    posisi_tahun = [
+        (indeks.min() + indeks.max()) / 2
+        for indeks in grup_tahun.values()
+    ]
+    label_tahun = [str(tahun) for tahun in grup_tahun.keys()]
+
+    fig1, ax1 = plt.subplots(figsize=(14, 5))
+
+    ax1.plot(
+        range(len(data_urut)),
+        data_urut["Inflasi"],
+        marker="o",
+        label="Inflasi Bulanan"
+    )
+
+    ax1.axhline(0, color="black", linewidth=0.8)
+    ax1.set_title(f"Tren Inflasi Bulanan Indonesia ({judul_tahun})")
+    ax1.set_xlabel("Periode Bulan")
+    ax1.set_ylabel("Inflasi (%)")
+    ax1.set_xticks(posisi_tahun)
+    ax1.set_xticklabels(label_tahun)
+    ax1.grid(alpha=0.3)
+    ax1.legend()
+
+    plt.tight_layout()
+
+    st.pyplot(fig1)
+    plt.close(fig1)
+
+    # --- Grafik 2: Perbandingan Pola per Bulan (Multi-Garis per Tahun) ---
+    st.subheader(f"2. Perbandingan Pola Bulanan Antar-Tahun ({judul_tahun})")
+
+    fig2, ax2 = plt.subplots(figsize=(12, 5))
 
     for tahun in sorted(data_tampil["Tahun"].unique()):
 
@@ -277,24 +363,25 @@ try:
             data_tampil["Tahun"] == tahun
         ].sort_values("Nomor Bulan")
 
-        ax.plot(
+        ax2.plot(
             bagian["Bulan"],
             bagian["Inflasi"],
             marker="o",
             label=str(tahun)
         )
 
-    ax.set_xlabel("Bulan")
-    ax.set_ylabel("Inflasi (%)")
-    ax.set_title("Perkembangan Inflasi Indonesia")
-    ax.legend(title="Tahun")
-    ax.grid(alpha=0.3)
+    ax2.axhline(0, color="black", linewidth=0.8)
+    ax2.set_xlabel("Bulan")
+    ax2.set_ylabel("Inflasi (%)")
+    ax2.set_title(f"Perkembangan Inflasi Indonesia ({judul_tahun})")
+    ax2.legend(title="Tahun")
+    ax2.grid(alpha=0.3)
 
     plt.xticks(rotation=45)
     plt.tight_layout()
 
-    st.pyplot(fig)
-    plt.close(fig)
+    st.pyplot(fig2)
+    plt.close(fig2)
 
     # ======================================
     # 10. PERBANDINGAN NATARU
